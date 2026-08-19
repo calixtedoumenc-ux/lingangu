@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Suivi</title>
+<style>
+  :root{
+    --bg:#F3F4F1;
+    --card:#FFFFFF;
+    --ink:#1C1E1C;
+    --ink-soft:#71756F;
+    --accent:#3A6B5C;
+    --accent-deep:#264A3F;
+    --accent-soft:#E1EEE8;
+    --ring-track:#E7E8E4;
+    --warn:#B4553E;
+    --warn-soft:#F7E7E1;
+    --gold:#B08A3E;
+    --gold-soft:#F5EEDD;
+    --radius:24px;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", ui-rounded, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0E0F0E;
+      --card:#1B1C1B;
+      --ink:#F3F4F1;
+      --ink-soft:#9A9D97;
+      --accent:#5FA891;
+      --accent-deep:#7CC2AA;
+      --accent-soft:#1B2E27;
+      --ring-track:#2E302D;
+      --warn:#E07A61;
+      --warn-soft:#33211C;
+      --gold:#D4B571;
+      --gold-soft:#2C2716;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .phone{
+    width:100%;
+    max-width:430px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:18px 18px calc(28px + env(safe-area-inset-bottom));
+  }
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:6px 2px 2px;
+  }
+  header .eyebrow{
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.03em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+  }
+  .icon-btn{
+    width:34px; height:34px;
+    border-radius:50%;
+    background:var(--card);
+    border:none;
+    display:flex; align-items:center; justify-content:center;
+    font-size:16px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.06);
+    cursor:pointer;
+    color:var(--ink-soft);
+  }
+  .hero{
+    position:relative;
+    background:linear-gradient(180deg, var(--accent-soft) 0%, var(--card) 62%);
+    border-radius:var(--radius);
+    padding:32px 20px 26px;
+    margin-top:12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    overflow:hidden;
+    box-shadow:0 1px 2px rgba(0,0,0,0.05);
+  }
+  .since{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    letter-spacing:0.01em;
+  }
+  .since b{ color:var(--ink); font-weight:600; }
+  .ring-wrap{
+    position:relative;
+    width:212px;
+    height:212px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  svg.ring{
+    position:absolute;
+    top:0; left:0;
+    transform:rotate(-90deg);
+  }
+  .ring-track{
+    fill:none;
+    stroke:var(--ring-track);
+    stroke-width:9;
+  }
+  .ring-fill{
+    fill:none;
+    stroke:var(--accent);
+    stroke-width:9;
+    stroke-linecap:round;
+    transition:stroke-dashoffset 0.7s cubic-bezier(.25,.8,.25,1);
+  }
+  .ring-center{
+    text-align:center;
+  }
+  .ring-center .num{
+    font-size:60px;
+    font-weight:700;
+    line-height:1;
+    letter-spacing:-0.02em;
+    font-variant-numeric:tabular-nums;
+    color:var(--accent-deep);
+  }
+  .ring-center .label{
+    margin-top:6px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    font-weight:500;
+  }
+  .milestone-line{
+    margin-top:16px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    text-align:center;
+    max-width:260px;
+  }
+  .stats-row{
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+  }
+  .stat-card{
+    flex:1;
+    background:var(--card);
+    border-radius:18px;
+    padding:14px 10px;
+    text-align:center;
+    box-shadow:0 1px 2px rgba(0,0,0,0.05);
+  }
+  .stat-card .val{
+    font-size:21px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+  }
+  .stat-card .lab{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .section-title{
+    font-size:14.5px;
+    font-weight:600;
+    margin:22px 4px 10px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .verse-card{
+    background:linear-gradient(155deg, var(--gold-soft) 0%, var(--card) 55%);
+    border-radius:var(--radius);
+    padding:22px 22px 20px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.05);
+    position:relative;
+  }
+  .verse-mark{
+    font-family:var(--serif);
+    font-size:40px;
+    color:var(--gold);
+    line-height:0.4;
+    opacity:0.65;
+  }
+  .verse-text{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:17px;
+    line-height:1.5;
+    color:var(--ink);
+    margin:6px 0 12px;
+  }
+  .verse-ref{
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:0.03em;
+    color:var(--gold);
+    text-transform:uppercase;
+  }
+  .calendar-card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.05);
+  }
+  .cal-month{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    text-align:center;
+    font-weight:500;
+    text-transform:capitalize;
+  }
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+  }
+  .cal-dow{
+    font-size:10px;
+    text-align:center;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+  .cal-day{
+    aspect-ratio:1;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    font-weight:600;
+    color:var(--ink-soft);
+    background:var(--ring-track);
+  }
+  .cal-day.ok{ background:var(--accent); color:#fff; }
+  .cal-day.relapse{ background:var(--warn); color:#fff; }
+  .cal-day.future{ background:transparent; color:transparent; }
+  .cal-day.today{ box-shadow:0 0 0 2px var(--accent-deep) inset; }
+
+  .actions{
+    margin-top:22px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  button{ font-family:inherit; border:none; cursor:pointer; }
+  .btn-urge{
+    background:var(--accent);
+    color:#fff;
+    font-size:16.5px;
+    font-weight:600;
+    padding:16px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .btn-urge:active{opacity:0.85;}
+  .btn-reset{
+    background:transparent;
+    color:var(--warn);
+    font-size:14.5px;
+    font-weight:500;
+    padding:12px;
+    border-radius:16px;
+  }
+  .btn-reset:active{background:var(--warn-soft);}
+
+  /* Modal / sheet */
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(20,22,20,0.5);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:50;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.25s ease;
+  }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .sheet{
+    background:var(--card);
+    width:100%;
+    max-width:430px;
+    border-radius:28px 28px 0 0;
+    padding:24px 22px calc(30px + env(safe-area-inset-bottom));
+    transform:translateY(100%);
+    transition:transform 0.32s cubic-bezier(.25,.8,.25,1);
+    text-align:center;
+    max-height:88vh;
+    overflow-y:auto;
+  }
+  .overlay.show .sheet{ transform:translateY(0); }
+  .sheet h2{ font-size:19px; margin:0 0 4px; }
+  .sheet p.sub{ font-size:14px; color:var(--ink-soft); margin:0 0 20px; }
+
+  /* Fullscreen breathing experience */
+  .breathe-overlay{
+    position:fixed;
+    inset:0;
+    z-index:60;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    padding:calc(20px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+    background:radial-gradient(120% 80% at 50% 0%, #16332B 0%, #0B1D18 55%, #08120F 100%);
+    color:#F3F4F1;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.4s ease;
+  }
+  .breathe-overlay.show{ opacity:1; pointer-events:auto; }
+  .breathe-top{
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .breathe-title{
+    font-size:15px;
+    font-weight:600;
+    color:rgba(243,244,241,0.85);
+  }
+  .breathe-x{
+    width:32px; height:32px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.08);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px;
+  }
+  .breathe-stage{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+  }
+  .orb-wrap{
+    position:relative;
+    width:260px;
+    height:260px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .orb-ring{
+    position:absolute;
+    inset:0;
+    transform:rotate(-90deg);
+  }
+  .orb-ring-track{
+    fill:none;
+    stroke:rgba(255,255,255,0.08);
+    stroke-width:3;
+  }
+  .orb-ring-fill{
+    fill:none;
+    stroke:#8FD6BE;
+    stroke-width:3;
+    stroke-linecap:round;
+    transition:stroke-dashoffset 1s linear;
+  }
+  .orb{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    background:radial-gradient(circle at 38% 32%, #A9E6CE 0%, #4FAE91 42%, #1F5B4C 100%);
+    box-shadow:0 0 60px 10px rgba(95,193,161,0.35);
+    transform:scale(0.62);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:transform 4s cubic-bezier(.45,0,.4,1), box-shadow 4s cubic-bezier(.45,0,.4,1);
+  }
+  .orb.in{ transform:scale(1.05); box-shadow:0 0 90px 22px rgba(143,214,190,0.5); transition-duration:4s; }
+  .orb.hold-full{ transform:scale(1.05); box-shadow:0 0 90px 22px rgba(143,214,190,0.5); transition:none; }
+  .orb.out{ transform:scale(0.62); box-shadow:0 0 40px 6px rgba(95,193,161,0.25); transition-duration:6s; }
+  .orb.hold-empty{ transform:scale(0.62); box-shadow:0 0 40px 6px rgba(95,193,161,0.25); transition:none; }
+  .orb-num{
+    font-size:44px;
+    font-weight:700;
+    color:#0B1D18;
+    font-variant-numeric:tabular-nums;
+  }
+  .breathe-word{
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:0.01em;
+    color:#F3F4F1;
+    min-height:28px;
+  }
+  .cycle-dots{
+    display:flex;
+    gap:9px;
+  }
+  .cycle-dots span{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.18);
+    transition:background 0.3s, transform 0.3s;
+  }
+  .cycle-dots span.done{ background:#8FD6BE; }
+  .cycle-dots span.active{ background:#8FD6BE; transform:scale(1.3); }
+
+  .breathe-verse{
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:18px;
+    padding:18px 18px 16px;
+    text-align:left;
+    display:none;
+    width:100%;
+  }
+  .breathe-verse.show{ display:block; }
+  .breathe-verse .verse-text{ font-size:15px; margin:0 0 8px; color:#F3F4F1; }
+  .breathe-verse .verse-ref{ font-size:11.5px; color:#8FD6BE; }
+
+  .breathe-bottom{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+  }
+  .sound-toggle{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-size:13px;
+    color:rgba(243,244,241,0.6);
+  }
+  .sound-toggle button{
+    width:40px; height:24px;
+    border-radius:12px;
+    background:rgba(255,255,255,0.15);
+    position:relative;
+    transition:background 0.2s;
+  }
+  .sound-toggle button.on{ background:#4FAE91; }
+  .sound-toggle button::after{
+    content:"";
+    position:absolute;
+    top:2px; left:2px;
+    width:20px; height:20px;
+    border-radius:50%;
+    background:#fff;
+    transition:transform 0.2s;
+    box-shadow:0 1px 2px rgba(0,0,0,0.2);
+  }
+  .sound-toggle button.on::after{ transform:translateX(16px); }
+  .breathe-start-btn{
+    width:100%;
+    padding:16px;
+    border-radius:16px;
+    font-size:16px;
+    font-weight:600;
+    background:#4FAE91;
+    color:#08120F;
+  }
+  .breathe-done-btn{
+    width:100%;
+    padding:16px;
+    border-radius:16px;
+    font-size:16px;
+    font-weight:600;
+    background:rgba(255,255,255,0.1);
+    color:#F3F4F1;
+  }
+
+  .sheet-btn{
+    width:100%;
+    padding:15px;
+    border-radius:16px;
+    font-size:16px;
+    font-weight:600;
+    margin-top:8px;
+  }
+  .sheet-btn.primary{ background:var(--accent); color:#fff; }
+  .sheet-btn.ghost{ background:transparent; color:var(--ink-soft); }
+  .sheet-btn.danger{ background:var(--warn); color:#fff; }
+
+  .date-input-row{
+    margin:6px 0 18px;
+    text-align:left;
+  }
+  .date-input-row label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .date-input-row input[type=date]{
+    width:100%;
+    padding:13px 14px;
+    border-radius:14px;
+    border:1px solid var(--ring-track);
+    background:var(--bg);
+    color:var(--ink);
+    font-size:16px;
+    font-family:inherit;
+  }
+  .hint{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:8px;
+    text-align:left;
+  }
+
+  .loading{ text-align:center; color:var(--ink-soft); padding:60px 0; font-size:14px; }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+  <div class="loading">Chargement…</div>
+</div>
+
+<script>
+const STORAGE_KEY = "streak-tracker-data-v2";
+const MILESTONES = [1,3,7,14,21,30,45,60,90,120,180,365];
+
+// Bible Segond 1910 — traduction dans le domaine public
+const VERSES = [
+  {text:"Aucune tentation ne vous est survenue qui n'ait été humaine, et Dieu, qui est fidèle, ne permettra pas que vous soyez tentés au delà de vos forces ; mais avec la tentation il préparera aussi le moyen d'en sortir, afin que vous puissiez la supporter.", ref:"1 Corinthiens 10:13"},
+  {text:"Heureux l'homme qui supporte patiemment la tentation ; car, après avoir été éprouvé, il recevra la couronne de vie, que le Seigneur a promise à ceux qui l'aiment.", ref:"Jacques 1:12"},
+  {text:"Ô Dieu ! crée en moi un cœur pur, renouvelle en moi un esprit bien disposé.", ref:"Psaume 51:12"},
+  {text:"Fuyez l'impudicité. Quelque autre péché qu'un homme commette, ce péché est hors du corps ; mais celui qui se livre à l'impudicité pèche contre son propre corps.", ref:"1 Corinthiens 6:18"},
+  {text:"Ne savez-vous pas que votre corps est le temple du Saint-Esprit qui est en vous, que vous avez reçu de Dieu, et que vous ne vous appartenez point à vous-mêmes ?", ref:"1 Corinthiens 6:19"},
+  {text:"Je dis donc : marchez selon l'Esprit, et vous n'accomplirez pas les désirs de la chair.", ref:"Galates 5:16"},
+  {text:"Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l'intelligence.", ref:"Romains 12:2"},
+  {text:"J'avais fait un pacte avec mes yeux, et je n'aurais pas arrêté mes regards sur une vierge.", ref:"Job 31:1"},
+  {text:"Fuis les passions de la jeunesse, et recherche la justice, la foi, la charité, la paix, avec ceux qui invoquent le Seigneur d'un cœur pur.", ref:"2 Timothée 2:22"},
+  {text:"Je serre ta parole dans mon cœur, afin de ne pas pécher contre toi.", ref:"Psaume 119:11"},
+  {text:"Soumettez-vous donc à Dieu ; résistez au diable, et il fuira loin de vous.", ref:"Jacques 4:7"},
+  {text:"Je puis tout par celui qui me fortifie.", ref:"Philippiens 4:13"},
+  {text:"L'Éternel est ma force et mon bouclier ; en lui mon cœur se confie, et je suis secouru.", ref:"Psaume 28:7"},
+  {text:"Fuis la fornication. Que chacun de vous sache posséder son corps avec sainteté et honnêteté, sans se livrer à une convoitise passionnée, comme font les païens qui ne connaissent pas Dieu.", ref:"1 Thessaloniciens 4:3-5"},
+];
+
+let state = null;
+
+function todayISO(){
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  return d.toISOString().slice(0,10);
+}
+
+function daysBetween(a,b){
+  const A = new Date(a+"T00:00:00");
+  const B = new Date(b+"T00:00:00");
+  return Math.round((B-A)/86400000);
+}
+
+function dayOfYear(){
+  const now = new Date();
+  const start = new Date(now.getFullYear(),0,0);
+  const diff = now - start;
+  return Math.floor(diff / 86400000);
+}
+
+function verseOfToday(){
+  return VERSES[dayOfYear() % VERSES.length];
+}
+
+function randomVerse(excludeText){
+  let v;
+  do{ v = VERSES[Math.floor(Math.random()*VERSES.length)]; }
+  while(VERSES.length > 1 && v.text === excludeText);
+  return v;
+}
+
+async function loadState(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY);
+    if(res && res.value) return JSON.parse(res.value);
+  }catch(e){ /* no data yet */ }
+  const fresh = { startDate: todayISO(), bestStreak: 0, relapses: [] };
+  await saveState(fresh);
+  return fresh;
+}
+
+async function saveState(s){
+  try{ await window.storage.set(STORAGE_KEY, JSON.stringify(s)); }
+  catch(e){ console.error("Erreur de sauvegarde", e); }
+}
+
+function currentStreak(s){ return daysBetween(s.startDate, todayISO()); }
+
+function nextMilestone(days){
+  for(const m of MILESTONES){ if(days < m) return m; }
+  return null;
+}
+
+function milestoneMessage(days){
+  const next = nextMilestone(days);
+  if(days === 0) return "Premier jour. Chaque streak commence ici.";
+  if(MILESTONES.includes(days)) return `Palier atteint : ${days} jours 🎉`;
+  if(next) return `Encore ${next-days} jour${next-days>1?"s":""} avant le palier des ${next}.`;
+  return "Tu es au-delà de tous les paliers. Continue.";
+}
+
+function ringProgress(days){
+  const prevMilestones = [0, ...MILESTONES];
+  let base = 0;
+  for(let i=prevMilestones.length-1;i>=0;i--){
+    if(days >= prevMilestones[i]){ base = prevMilestones[i]; break; }
+  }
+  const next = nextMilestone(days) ?? (base + 30);
+  const span = next - base;
+  const progressed = days - base;
+  return span > 0 ? Math.min(1, progressed/span) : 1;
+}
+
+function formatDateFR(iso){
+  const d = new Date(iso+"T00:00:00");
+  return d.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+}
+
+function buildCalendar(s){
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const firstOfMonth = new Date(year, month, 1);
+  const startWeekday = (firstOfMonth.getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const relapseSet = new Set(s.relapses);
+  const today = todayISO();
+  const monthLabel = firstOfMonth.toLocaleDateString('fr-FR', {month:'long', year:'numeric'});
+
+  let cells = "";
+  ["L","M","M","J","V","S","D"].forEach(d => cells += `<div class="cal-dow">${d}</div>`);
+
+  for(let i=0;i<startWeekday;i++) cells += `<div class="cal-day future"></div>`;
+
+  for(let day=1; day<=daysInMonth; day++){
+    const dateObj = new Date(year, month, day);
+    const iso = dateObj.toISOString().slice(0,10);
+    let cls = "cal-day";
+    if(iso > today){
+      cls += " future";
+    } else if(relapseSet.has(iso)){
+      cls += " relapse";
+    } else if(dateObj >= new Date(s.startDate+"T00:00:00")){
+      cls += " ok";
+    }
+    if(iso === today) cls += " today";
+    cells += `<div class="${cls}">${day}</div>`;
+  }
+  return `<div class="cal-month">${monthLabel}</div><div class="cal-grid">${cells}</div>`;
+}
+
+function render(){
+  const s = state;
+  const days = currentStreak(s);
+  const progress = ringProgress(days);
+  const circumference = 2 * Math.PI * 96;
+  const offset = circumference * (1 - progress);
+  const best = Math.max(s.bestStreak, days);
+  const verse = verseOfToday();
+
+  document.getElementById('app').innerHTML = `
+    <header>
+      <div class="eyebrow">Suivi personnel</div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Modifier la date de départ">⚙️</button>
+    </header>
+
+    <div class="hero">
+      <div class="since">Tiens depuis le <b>${formatDateFR(s.startDate)}</b></div>
+      <div class="ring-wrap">
+        <svg class="ring" width="212" height="212" viewBox="0 0 212 212">
+          <circle class="ring-track" cx="106" cy="106" r="96"></circle>
+          <circle class="ring-fill" cx="106" cy="106" r="96"
+            stroke-dasharray="${circumference}"
+            stroke-dashoffset="${offset}"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="num">${days}</div>
+          <div class="label">jour${days>1?"s":""}</div>
+        </div>
+      </div>
+      <div class="milestone-line">${milestoneMessage(days)}</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="val">${best}</div>
+        <div class="lab">Meilleur streak</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">${s.relapses.length}</div>
+        <div class="lab">Reprises</div>
+      </div>
+    </div>
+
+    <div class="section-title">Verset du jour</div>
+    <div class="verse-card">
+      <div class="verse-mark">"</div>
+      <div class="verse-text">${verse.text}</div>
+      <div class="verse-ref">${verse.ref}</div>
+    </div>
+
+    <div class="section-title">Ce mois-ci</div>
+    <div class="calendar-card">${buildCalendar(s)}</div>
+
+    <div class="actions">
+      <button class="btn-urge" id="urgeBtn"><span>🌬️</span> Coup de dur — respirer</button>
+      <button class="btn-reset" id="resetBtn">J'ai craqué aujourd'hui</button>
+    </div>
+  `;
+
+  document.getElementById('urgeBtn').addEventListener('click', openBreathing);
+  document.getElementById('resetBtn').addEventListener('click', openResetConfirm);
+  document.getElementById('settingsBtn').addEventListener('click', openSettings);
+}
+
+// ---- Sound (Web Audio, no external files) ----
+let audioCtx = null;
+let soundOn = true;
+function beep(freq=440, dur=0.12){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur + 0.02);
+  }catch(e){ /* audio unavailable, ignore */ }
+}
+
+// ---- Breathing — écran plein écran, cohérence carrée 4-4-6-4 ----
+let breathTimer = null;
+const TOTAL_CYCLES = 5;
+const ORB_CIRC = 2 * Math.PI * 128;
+
+function openBreathing(){
+  const startVerse = randomVerse();
+  const overlay = document.createElement('div');
+  overlay.className = 'breathe-overlay';
+  let dots = "";
+  for(let i=0;i<TOTAL_CYCLES;i++) dots += `<span></span>`;
+
+  overlay.innerHTML = `
+    <div class="breathe-top">
+      <div class="breathe-title">Un coup de dur, ça passe</div>
+      <button class="breathe-x" id="breatheClose" aria-label="Fermer">✕</button>
+    </div>
+    <div class="breathe-stage">
+      <div class="orb-wrap">
+        <svg class="orb-ring" width="260" height="260" viewBox="0 0 260 260">
+          <circle class="orb-ring-track" cx="130" cy="130" r="128"></circle>
+          <circle class="orb-ring-fill" id="orbRingFill" cx="130" cy="130" r="128"
+            stroke-dasharray="${ORB_CIRC}" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="orb" id="breatheOrb"><div class="orb-num" id="orbNum">5</div></div>
+      </div>
+      <div class="breathe-word" id="breatheWord">Prêt à commencer</div>
+      <div class="cycle-dots" id="cycleDots">${dots}</div>
+    </div>
+    <div class="breathe-bottom">
+      <div class="breathe-verse" id="breatheVerse">
+        <div class="verse-text">${startVerse.text}</div>
+        <div class="verse-ref">${startVerse.ref}</div>
+      </div>
+      <div class="sound-toggle">
+        <span>Son</span>
+        <button id="soundBtn" class="${soundOn ? 'on':''}" aria-label="Activer ou couper le son"></button>
+      </div>
+      <button class="breathe-start-btn" id="breatheStart">Commencer</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  requestAnimationFrame(()=> overlay.classList.add('show'));
+
+  const close = () => {
+    clearBreathCycle();
+    overlay.classList.remove('show');
+    setTimeout(()=> overlay.remove(), 400);
+  };
+  overlay.querySelector('#breatheClose').addEventListener('click', close);
+  overlay.querySelector('#soundBtn').addEventListener('click', (e)=>{
+    soundOn = !soundOn;
+    e.target.classList.toggle('on', soundOn);
+  });
+  overlay.querySelector('#breatheStart').addEventListener('click', (e)=>{
+    e.target.remove();
+    overlay.querySelector('#breatheVerse').classList.remove('show');
+    startBreathCycle(overlay, close);
+  });
+}
+
+function clearBreathCycle(){
+  if(breathTimer){ clearInterval(breathTimer); breathTimer = null; }
+}
+
+function startBreathCycle(overlay, closeFn){
+  const orb = overlay.querySelector('#breatheOrb');
+  const orbNum = overlay.querySelector('#orbNum');
+  const ringFill = overlay.querySelector('#orbRingFill');
+  const word = overlay.querySelector('#breatheWord');
+  const verseBox = overlay.querySelector('#breatheVerse');
+  const dots = overlay.querySelectorAll('#cycleDots span');
+  const bottom = overlay.querySelector('.breathe-bottom');
+
+  const phases = [
+    {cls:'in',         label:'Inspire',  dur:4, tone:523},
+    {cls:'hold-full',  label:'Retiens',  dur:4, tone:659},
+    {cls:'out',        label:'Expire',   dur:6, tone:392},
+    {cls:'hold-empty', label:'Retiens',  dur:4, tone:659},
+  ];
+  let phaseIndex = 0;
+  let secondsLeft = phases[0].dur;
+  let cyclesDone = 0;
+
+  dots[0].classList.add('active');
+
+  function applyPhase(){
+    const p = phases[phaseIndex];
+    orb.className = 'orb ' + p.cls;
+    word.textContent = p.label;
+    secondsLeft = p.dur;
+    orbNum.textContent = secondsLeft;
+    ringFill.style.transition = 'none';
+    ringFill.style.strokeDashoffset = '0';
+    void ringFill.offsetWidth;
+    ringFill.style.transition = `stroke-dashoffset ${p.dur}s linear`;
+    ringFill.style.strokeDashoffset = String(ORB_CIRC);
+    beep(p.tone);
+  }
+  applyPhase();
+
+  clearBreathCycle();
+  breathTimer = setInterval(()=>{
+    secondsLeft--;
+    if(secondsLeft <= 0){
+      phaseIndex++;
+      if(phaseIndex >= phases.length){
+        phaseIndex = 0;
+        dots[cyclesDone].classList.remove('active');
+        dots[cyclesDone].classList.add('done');
+        cyclesDone++;
+        if(cyclesDone >= TOTAL_CYCLES){
+          clearBreathCycle();
+          orb.className = 'orb';
+          orbNum.textContent = "✓";
+          word.textContent = "Bien joué. Ça va passer.";
+          ringFill.style.transition = 'none';
+          ringFill.style.strokeDashoffset = '0';
+          const v = randomVerse();
+          verseBox.querySelector('.verse-text').textContent = v.text;
+          verseBox.querySelector('.verse-ref').textContent = v.ref;
+          verseBox.classList.add('show');
+          const doneBtn = document.createElement('button');
+          doneBtn.className = 'breathe-done-btn';
+          doneBtn.textContent = 'Terminer';
+          doneBtn.addEventListener('click', closeFn);
+          bottom.appendChild(doneBtn);
+          return;
+        }
+        if(dots[cyclesDone]) dots[cyclesDone].classList.add('active');
+      }
+      applyPhase();
+    } else {
+      orbNum.textContent = secondsLeft;
+    }
+  }, 1000);
+}
+
+// ---- Reset confirmation ----
+function openResetConfirm(){
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="sheet">
+      <h2>Recommencer à zéro ?</h2>
+      <p class="sub">Ton streak actuel sera enregistré si c'est ton record, puis le compteur repart de zéro aujourd'hui.</p>
+      <button class="sheet-btn danger" id="confirmReset">Oui, je repars à zéro</button>
+      <button class="sheet-btn ghost" id="cancelReset">Annuler</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  requestAnimationFrame(()=> overlay.classList.add('show'));
+  const close = () => {
+    overlay.classList.remove('show');
+    setTimeout(()=> overlay.remove(), 300);
+  };
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) close(); });
+  overlay.querySelector('#cancelReset').addEventListener('click', close);
+  overlay.querySelector('#confirmReset').addEventListener('click', async ()=>{
+    const days = currentStreak(state);
+    state.bestStreak = Math.max(state.bestStreak, days);
+    state.relapses.push(todayISO());
+    state.startDate = todayISO();
+    await saveState(state);
+    close();
+    render();
+  });
+}
+
+// ---- Settings: edit start date ----
+function openSettings(){
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `
+    <div class="sheet">
+      <h2>Date de départ</h2>
+      <p class="sub">Tu tiens déjà depuis un moment ? Renseigne la vraie date.</p>
+      <div class="date-input-row">
+        <label for="startDateInput">Je tiens depuis le</label>
+        <input type="date" id="startDateInput" value="${state.startDate}" max="${todayISO()}">
+        <div class="hint">Le compteur de jours et le calendrier se recalculent automatiquement.</div>
+      </div>
+      <button class="sheet-btn primary" id="saveDate">Enregistrer</button>
+      <button class="sheet-btn ghost" id="cancelDate">Annuler</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  requestAnimationFrame(()=> overlay.classList.add('show'));
+  const close = () => {
+    overlay.classList.remove('show');
+    setTimeout(()=> overlay.remove(), 300);
+  };
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) close(); });
+  overlay.querySelector('#cancelDate').addEventListener('click', close);
+  overlay.querySelector('#saveDate').addEventListener('click', async ()=>{
+    const input = overlay.querySelector('#startDateInput');
+    if(input.value){
+      state.startDate = input.value;
+      await saveState(state);
+      render();
+    }
+    close();
+  });
+}
+
+(async function init(){
+  state = await loadState();
+  render();
+})();
+</script>
+</body>
+</html>
